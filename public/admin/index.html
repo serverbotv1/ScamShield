@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — ScamShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--black:#080A0E;--surface:#0F1218;--card:#161B24;--border:#1E2733;--red:#FF2D55;--green:#00D68F;--yellow:#FFD60A;--text:#E8EDF5;--muted:#6B7A8D;}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--text)}
+    .nav{background:rgba(8,10,14,0.95);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+    .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;text-decoration:none;color:var(--text);display:flex;align-items:center;gap:10px}
+    .nav-logo span{color:var(--red)}
+    .admin-tag{background:var(--red);color:white;font-size:10px;padding:2px 8px;border-radius:4px;letter-spacing:1px}
+    .nav-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;padding:0 28px}
+    .tab{padding:14px 20px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;background:none;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif}
+    .tab.active{color:var(--red);border-bottom-color:var(--red)}
+    .content{max-width:1100px;margin:0 auto;padding:28px 24px}
+    .page{display:none}
+    .page.active{display:block}
+    .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+    .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+    .stat-val{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px}
+    .stat-val.green{color:var(--green)}
+    .stat-val.red{color:var(--red)}
+    .stat-val.yellow{color:var(--yellow)}
+    .stat-label{font-size:11px;color:var(--muted);margin-top:4px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+    .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+    .card-title{font-size:14px;font-weight:600}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);padding:10px 20px;border-bottom:1px solid var(--border)}
+    td{padding:11px 20px;font-size:13px;border-bottom:1px solid rgba(30,39,51,0.5)}
+    tr:last-child td{border-bottom:none}
+    .badge{display:inline-block;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:700}
+    .badge-green{background:rgba(0,214,143,0.15);color:var(--green)}
+    .badge-red{background:rgba(255,45,85,0.15);color:var(--red)}
+    .badge-pro{background:rgba(255,45,85,0.15);color:var(--red)}
+    .badge-free{background:rgba(107,122,141,0.15);color:var(--muted)}
+    .badge-scam{background:rgba(255,45,85,0.15);color:var(--red)}
+    .badge-safe{background:rgba(0,214,143,0.15);color:var(--green)}
+    .badge-suspicious{background:rgba(255,214,10,0.15);color:var(--yellow)}
+    .btn-sm{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif}
+    .btn-danger{background:rgba(255,45,85,0.1);color:var(--red)}
+    .btn-activate{background:rgba(0,214,143,0.1);color:var(--green)}
+    .btn-deactivate{background:rgba(255,45,85,0.1);color:var(--red)}
+    .empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+    .revenue-highlight{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--green);letter-spacing:1px;margin-bottom:4px}
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">🛡 SCAM<span>SHIELD</span> <span class="admin-tag">ADMIN</span></a>
+  <button class="nav-logout" onclick="logout()">Logout</button>
+</nav>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview',this)">📊 Overview</button>
+  <button class="tab" onclick="showTab('users',this)">👥 Users</button>
+  <button class="tab" onclick="showTab('scans',this)">🔍 Scans</button>
+  <button class="tab" onclick="showTab('contacts',this)">📬 Support</button>
+</div>
+
+<div class="content">
+
+  <!-- Overview -->
+  <div class="page active" id="page-overview">
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="s-users">—</div><div class="stat-label">Total Users</div></div>
+      <div class="stat"><div class="stat-val green" id="s-pro">—</div><div class="stat-label">Pro Users</div></div>
+      <div class="stat"><div class="stat-val" id="s-free">—</div><div class="stat-label">Free Users</div></div>
+      <div class="stat"><div class="stat-val" id="s-scans">—</div><div class="stat-label">Total Scans</div></div>
+      <div class="stat"><div class="stat-val yellow" id="s-today">—</div><div class="stat-label">Today's Scans</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Monthly Revenue</div>
+      </div>
+      <div style="padding:24px;text-align:center">
+        <div class="revenue-highlight" id="revenue">$0</div>
+        <div style="font-size:13px;color:var(--muted)">Estimated recurring monthly revenue</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Recent Scans</div></div>
+      <table><thead><tr><th>User</th><th>Type</th><th>Verdict</th><th>Risk</th><th>Time</th></tr></thead>
+      <tbody id="recent-scans"></tbody></table>
+    </div>
+  </div>
+
+  <!-- Users -->
+  <div class="page" id="page-users">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">All Users</div>
+        <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px" onclick="loadUsers()">↻ Refresh</button>
+      </div>
+      <table>
+        <thead><tr><th>Email</th><th>Plan</th><th>Status</th><th>Scans</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="users-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Scans -->
+  <div class="page" id="page-scans">
+    <div class="card">
+      <div class="card-header"><div class="card-title">All Scan Activity</div></div>
+      <table>
+        <thead><tr><th>Type</th><th>Verdict</th><th>Risk</th><th>Summary</th><th>User</th><th>Date</th></tr></thead>
+        <tbody id="scans-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Contacts -->
+  <div class="page" id="page-contacts">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Support Messages</div></div>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr></thead>
+        <tbody id="contacts-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+<script>
+  function showTab(name, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    el.classList.add('active');
+    if (name === 'overview') loadOverview();
+    if (name === 'users') loadUsers();
+    if (name === 'scans') loadScans();
+    if (name === 'contacts') loadContacts();
+  }
+
+  async function loadOverview() {
+    const [stats, scans] = await Promise.all([
+      fetch('/api/admin/stats').then(r => r.json()),
+      fetch('/api/admin/scans').then(r => r.json())
+    ]);
+    document.getElementById('s-users').textContent = stats.totalUsers;
+    document.getElementById('s-pro').textContent = stats.proUsers;
+    document.getElementById('s-free').textContent = stats.freeUsers;
+    document.getElementById('s-scans').textContent = stats.totalScans;
+    document.getElementById('s-today').textContent = stats.todayScans;
+    document.getElementById('revenue').textContent = `$${stats.monthlyRevenue.toFixed(2)}`;
+
+    const body = document.getElementById('recent-scans');
+    if (!scans.length) { body.innerHTML = '<tr><td colspan="5" class="empty">No scans yet</td></tr>'; return; }
+    body.innerHTML = scans.slice(0,10).map(s => `
+      <tr>
+        <td style="font-size:12px;color:var(--muted)">${s.userId.substring(0,8)}...</td>
+        <td>${s.type}</td>
+        <td><span class="badge badge-${s.verdict.toLowerCase()}">${s.verdict}</span></td>
+        <td>${s.riskScore}/100</td>
+        <td style="color:var(--muted)">${new Date(s.createdAt).toLocaleString()}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadUsers() {
+    const users = await fetch('/api/admin/users').then(r => r.json());
+    const body = document.getElementById('users-body');
+    if (!users.length) { body.innerHTML = '<tr><td colspan="6" class="empty">No users yet</td></tr>'; return; }
+    body.innerHTML = users.map(u => `
+      <tr>
+        <td><strong>${u.email}</strong></td>
+        <td><span class="badge badge-${u.plan}">${u.plan.toUpperCase()}</span></td>
+        <td><span class="badge ${u.active ? 'badge-green' : 'badge-red'}">${u.active ? 'Active' : 'Inactive'}</span></td>
+        <td>${u.scansUsed || 0}</td>
+        <td style="color:var(--muted)">${new Date(u.createdAt).toLocaleDateString()}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-sm ${u.active ? 'btn-deactivate' : 'btn-activate'}" onclick="toggleUser('${u.id}',${u.active})">${u.active ? 'Deactivate' : 'Activate'}</button>
+          <button class="btn-sm" style="background:rgba(0,214,143,0.1);color:var(--green)" onclick="setPro('${u.id}','${u.plan}')">${u.plan === 'pro' ? 'Set Free' : 'Set Pro'}</button>
+          <button class="btn-sm btn-danger" onclick="deleteUser('${u.id}','${u.email}')">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadScans() {
+    const scans = await fetch('/api/admin/scans').then(r => r.json());
+    const body = document.getElementById('scans-body');
+    if (!scans.length) { body.innerHTML = '<tr><td colspan="6" class="empty">No scans yet</td></tr>'; return; }
+    body.innerHTML = scans.map(s => `
+      <tr>
+        <td>${s.type}</td>
+        <td><span class="badge badge-${s.verdict.toLowerCase()}">${s.verdict}</span></td>
+        <td>${s.riskScore}/100</td>
+        <td style="color:var(--muted);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.explanation || '—'}</td>
+        <td style="font-size:12px;color:var(--muted)">${s.userId.substring(0,8)}...</td>
+        <td style="color:var(--muted)">${new Date(s.createdAt).toLocaleString()}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadContacts() {
+    const contacts = await fetch('/api/admin/contacts').then(r => r.json());
+    const body = document.getElementById('contacts-body');
+    if (!contacts.length) { body.innerHTML = '<tr><td colspan="4" class="empty">No messages yet</td></tr>'; return; }
+    body.innerHTML = contacts.map(c => `
+      <tr>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.email}</td>
+        <td style="max-width:300px">${c.message}</td>
+        <td style="color:var(--muted)">${new Date(c.createdAt).toLocaleDateString()}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function toggleUser(id, active) {
+    if (!confirm(`${active ? 'Deactivate' : 'Activate'} this user?`)) return;
+    await fetch(`/api/admin/users/${id}/toggle`, { method: 'PATCH' });
+    loadUsers();
+  }
+
+  async function setPro(id, currentPlan) {
+    const plan = currentPlan === 'pro' ? 'free' : 'pro';
+    await fetch(`/api/admin/users/${id}/plan`, { method: 'PATCH', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ plan }) });
+    loadUsers(); loadOverview();
+  }
+
+  async function deleteUser(id, email) {
+    if (!confirm(`Permanently delete ${email}?`)) return;
+    await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+    loadUsers(); loadOverview();
+  }
+
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/';
+  }
+
+  loadOverview();
+</script>
+</body>
+</html>

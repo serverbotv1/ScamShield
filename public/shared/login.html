@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — ScamShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --black:#080A0E;--card:#161B24;--border:#1E2733;--red:#FF2D55;--red-dim:rgba(255,45,85,0.15);--text:#E8EDF5;--muted:#6B7A8D; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:44px;width:100%;max-width:400px}
+    .logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:28px;text-align:center}
+    .logo span{color:var(--red)}
+    h1{font-size:22px;font-weight:600;margin-bottom:6px}
+    p{font-size:14px;color:var(--muted);margin-bottom:28px}
+    label{display:block;font-size:12px;font-weight:600;letter-spacing:0.5px;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+    input{width:100%;background:var(--black);border:1.5px solid var(--border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;margin-bottom:16px}
+    input:focus{border-color:var(--red)}
+    button{width:100%;background:var(--red);color:white;border:none;border-radius:8px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s}
+    button:hover{opacity:0.85}
+    .error{background:rgba(255,45,85,0.1);border:1px solid rgba(255,45,85,0.3);color:#ff6b85;padding:10px 14px;border-radius:8px;font-size:13px;margin-top:14px;display:none}
+    .footer-link{text-align:center;margin-top:20px;font-size:13px;color:var(--muted)}
+    .footer-link a{color:var(--red);text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">🛡 SCAM<span>SHIELD</span></div>
+    <h1>Welcome back</h1>
+    <p>Login to your account to continue scanning</p>
+    <label>Email</label>
+    <input type="email" id="email" placeholder="you@example.com" autofocus/>
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Your password"/>
+    <button onclick="login()">Login →</button>
+    <div class="error" id="error"></div>
+    <div class="footer-link">No account? <a href="/signup">Sign up free</a></div>
+  </div>
+  <script>
+    document.getElementById('password').addEventListener('keydown', e => { if(e.key==='Enter') login(); });
+    async function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const err = document.getElementById('error');
+      err.style.display = 'none';
+      const res = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password}) });
+      const data = await res.json();
+      if (data.success) { window.location.href = data.isAdmin ? '/admin' : '/dashboard'; }
+      else { err.textContent = data.error || 'Something went wrong'; err.style.display = 'block'; }
+    }
+  </script>
+</body>
+</html>

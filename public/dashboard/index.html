@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — ScamShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--black:#080A0E;--surface:#0F1218;--card:#161B24;--border:#1E2733;--red:#FF2D55;--red-dim:rgba(255,45,85,0.15);--green:#00D68F;--yellow:#FFD60A;--text:#E8EDF5;--muted:#6B7A8D;}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--text)}
+    .nav{background:rgba(8,10,14,0.95);border-bottom:1px solid var(--border);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;backdrop-filter:blur(10px)}
+    .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;text-decoration:none;color:var(--text)}
+    .nav-logo span{color:var(--red)}
+    .nav-right{display:flex;align-items:center;gap:14px}
+    .nav-plan{background:var(--red-dim);border:1px solid var(--red);color:var(--red);padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600}
+    .nav-email{font-size:13px;color:var(--muted)}
+    .nav-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+    .nav-logout:hover{border-color:var(--red);color:var(--red)}
+    .content{max-width:960px;margin:0 auto;padding:32px 24px}
+    .upgrade-banner{background:linear-gradient(135deg,rgba(255,45,85,0.15),rgba(255,45,85,0.05));border:1px solid rgba(255,45,85,0.3);border-radius:12px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:16px}
+    .upgrade-banner.hidden{display:none}
+    .upgrade-text{font-size:14px}
+    .upgrade-text strong{display:block;margin-bottom:2px}
+    .upgrade-text span{color:var(--muted);font-size:13px}
+    .upgrade-btn{background:var(--red);color:white;border:none;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+    .stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+    .stat-val{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;line-height:1}
+    .stat-val.red{color:var(--red)}
+    .stat-val.green{color:var(--green)}
+    .stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+    .scanner{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:24px}
+    .scanner-tabs{display:flex;border-bottom:1px solid var(--border)}
+    .s-tab{flex:1;padding:14px;text-align:center;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+    .s-tab.active{color:var(--red);border-bottom:2px solid var(--red)}
+    .scanner-body{padding:24px}
+    .s-panel{display:none}
+    .s-panel.active{display:block}
+    .upload-zone{border:2px dashed var(--border);border-radius:10px;padding:36px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:14px}
+    .upload-zone:hover{border-color:var(--red);background:var(--red-dim)}
+    .upload-icon{font-size:32px;margin-bottom:8px}
+    .upload-text{font-size:14px;font-weight:500;margin-bottom:4px}
+    .upload-sub{font-size:12px;color:var(--muted)}
+    textarea{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:vertical;min-height:100px;outline:none;transition:border-color 0.2s;margin-bottom:14px}
+    textarea:focus{border-color:var(--red)}
+    .scan-btn{width:100%;background:var(--red);color:white;border:none;border-radius:8px;padding:13px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s}
+    .scan-btn:hover{opacity:0.85}
+    .scan-btn:disabled{opacity:0.5;cursor:not-allowed}
+    .result-box{display:none;margin-top:16px;border-radius:10px;padding:20px;border:1px solid}
+    .result-box.SCAM{background:rgba(255,45,85,0.08);border-color:rgba(255,45,85,0.3)}
+    .result-box.SUSPICIOUS{background:rgba(255,214,10,0.08);border-color:rgba(255,214,10,0.3)}
+    .result-box.SAFE{background:rgba(0,214,143,0.08);border-color:rgba(0,214,143,0.3)}
+    .result-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .verdict{padding:5px 12px;border-radius:100px;font-size:12px;font-weight:700;letter-spacing:1px}
+    .SCAM .verdict{background:var(--red);color:white}
+    .SUSPICIOUS .verdict{background:var(--yellow);color:#000}
+    .SAFE .verdict{background:var(--green);color:#000}
+    .score{font-size:24px;font-weight:700}
+    .SCAM .score{color:var(--red)}
+    .SUSPICIOUS .score{color:var(--yellow)}
+    .SAFE .score{color:var(--green)}
+    .flags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+    .flag{background:rgba(255,45,85,0.1);border:1px solid rgba(255,45,85,0.2);color:#ff6b85;font-size:11px;padding:3px 9px;border-radius:4px}
+    .explanation{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+    .rec-box{background:var(--surface);border-radius:8px;padding:12px;font-size:13px;line-height:1.6}
+    .history{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+    .history-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+    .history-title{font-size:15px;font-weight:600}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);padding:10px 24px;border-bottom:1px solid var(--border)}
+    td{padding:12px 24px;font-size:13px;border-bottom:1px solid rgba(30,39,51,0.5)}
+    tr:last-child td{border-bottom:none}
+    .verdict-pill{padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700}
+    .pill-SCAM{background:rgba(255,45,85,0.15);color:var(--red)}
+    .pill-SUSPICIOUS{background:rgba(255,214,10,0.15);color:var(--yellow)}
+    .pill-SAFE{background:rgba(0,214,143,0.15);color:var(--green)}
+    .empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:460px;width:100%;margin:16px}
+    .modal h2{font-size:20px;font-weight:700;margin-bottom:8px}
+    .modal p{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+    .pay-btns{display:flex;flex-direction:column;gap:12px}
+    .pay-btn{padding:14px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:opacity 0.2s}
+    .pay-stripe{background:var(--red);color:white}
+    .pay-paypal{background:#FFC439;color:#003087}
+    .pay-btn:hover{opacity:0.85}
+    .modal-cancel{background:transparent;border:1px solid var(--border);color:var(--muted);margin-top:8px}
+    @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/" class="nav-logo">🛡 SCAM<span>SHIELD</span></a>
+  <div class="nav-right">
+    <span class="nav-plan" id="plan-badge">FREE</span>
+    <span class="nav-email" id="nav-email"></span>
+    <button class="nav-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<div class="content">
+
+  <!-- Upgrade banner for free users -->
+  <div class="upgrade-banner hidden" id="upgrade-banner">
+    <div class="upgrade-text">
+      <strong>🔓 Upgrade to ScamShield Pro</strong>
+      <span>You have <span id="scans-left"></span> free scan(s) left this month. Upgrade for unlimited scans.</span>
+    </div>
+    <button class="upgrade-btn" onclick="openUpgrade()">Upgrade — $9.99/mo</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="stat-total">—</div><div class="stat-label">Total Scans</div></div>
+    <div class="stat"><div class="stat-val red" id="stat-scams">—</div><div class="stat-label">Scams Caught</div></div>
+    <div class="stat"><div class="stat-val green" id="stat-safe">—</div><div class="stat-label">Safe Content</div></div>
+    <div class="stat"><div class="stat-val" id="stat-remaining">—</div><div class="stat-label">Scans Remaining</div></div>
+  </div>
+
+  <!-- Scanner -->
+  <div class="scanner">
+    <div class="scanner-tabs">
+      <button class="s-tab active" onclick="switchTab('voice',this)">🎙 Voice</button>
+      <button class="s-tab" onclick="switchTab('text',this)">💬 Text</button>
+      <button class="s-tab" onclick="switchTab('image',this)">🖼 Image</button>
+    </div>
+    <div class="scanner-body">
+      <div class="s-panel active" id="sp-voice">
+        <div class="upload-zone" onclick="document.getElementById('vf').click()">
+          <div class="upload-icon">🎙</div>
+          <div class="upload-text" id="vf-label">Drop audio or click to upload</div>
+          <div class="upload-sub">MP3, WAV, M4A, OGG, FLAC — up to 25MB</div>
+          <input type="file" id="vf" accept=".mp3,.wav,.m4a,.ogg,.flac" style="display:none" onchange="setFile('voice',this)"/>
+        </div>
+        <button class="scan-btn" onclick="runScan('voice')">🔍 Scan Voice</button>
+        <div class="result-box" id="rb-voice"></div>
+      </div>
+      <div class="s-panel" id="sp-text">
+        <textarea id="ti" placeholder="Paste suspicious message here..."></textarea>
+        <button class="scan-btn" onclick="runScan('text')">🔍 Analyze Text</button>
+        <div class="result-box" id="rb-text"></div>
+      </div>
+      <div class="s-panel" id="sp-image">
+        <div class="upload-zone" onclick="document.getElementById('imf').click()">
+          <div class="upload-icon">🖼</div>
+          <div class="upload-text" id="imf-label">Drop image or click to upload</div>
+          <div class="upload-sub">JPG, PNG, GIF, WEBP — up to 25MB</div>
+          <input type="file" id="imf" accept=".jpg,.jpeg,.png,.gif,.webp" style="display:none" onchange="setFile('image',this)"/>
+        </div>
+        <button class="scan-btn" onclick="runScan('image')">🔍 Analyze Image</button>
+        <div class="result-box" id="rb-image"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history">
+    <div class="history-header">
+      <div class="history-title">Scan History</div>
+      <button style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px" onclick="loadHistory()">↻ Refresh</button>
+    </div>
+    <table>
+      <thead><tr><th>Type</th><th>Verdict</th><th>Risk</th><th>Summary</th><th>Date</th></tr></thead>
+      <tbody id="history-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Upgrade Modal -->
+<div class="modal-overlay" id="upgrade-modal">
+  <div class="modal">
+    <h2>🚀 Upgrade to Pro</h2>
+    <p>Get unlimited scans, full detailed reports, complete scan history, and priority support for just <strong>$9.99/month</strong>. Cancel anytime.</p>
+    <div class="pay-btns">
+      <button class="pay-btn pay-stripe" onclick="checkout('stripe')">💳 Pay with Credit Card</button>
+      <button class="pay-btn pay-paypal" onclick="checkout('paypal')">🅿 Pay with PayPal</button>
+      <button class="pay-btn modal-cancel" onclick="closeUpgrade()">Maybe Later</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let files = { voice: null, image: null };
+
+  async function init() {
+    const [me, stats] = await Promise.all([
+      fetch('/api/me').then(r => r.json()),
+      fetch('/api/me/stats').then(r => r.json())
+    ]);
+
+    document.getElementById('nav-email').textContent = me.email;
+    document.getElementById('plan-badge').textContent = me.plan.toUpperCase();
+
+    document.getElementById('stat-total').textContent = stats.totalScans;
+    document.getElementById('stat-scams').textContent = stats.scamDetected;
+    document.getElementById('stat-safe').textContent = stats.safeScan;
+
+    const remaining = me.plan === 'pro' ? '∞' : Math.max(0, me.scansLimit - me.scansUsed);
+    document.getElementById('stat-remaining').textContent = remaining;
+
+    if (me.plan === 'free') {
+      const left = Math.max(0, me.scansLimit - me.scansUsed);
+      document.getElementById('scans-left').textContent = left;
+      if (left <= 1) document.getElementById('upgrade-banner').classList.remove('hidden');
+    }
+
+    // Check URL params
+    if (window.location.search.includes('upgraded=true')) {
+      document.getElementById('plan-badge').textContent = 'PRO';
+      document.getElementById('stat-remaining').textContent = '∞';
+    }
+
+    loadHistory();
+  }
+
+  function switchTab(name, el) {
+    document.querySelectorAll('.s-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.s-panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('sp-' + name).classList.add('active');
+  }
+
+  function setFile(type, input) {
+    files[type] = input.files[0];
+    const label = document.getElementById(type === 'voice' ? 'vf-label' : 'imf-label');
+    if (files[type]) label.textContent = `✅ ${files[type].name}`;
+  }
+
+  async function runScan(type) {
+    const btn = document.querySelector(`#sp-${type} .scan-btn`);
+    btn.textContent = '⏳ Analyzing...'; btn.disabled = true;
+
+    let body, isJson = false, url = `/api/scan/${type}`;
+
+    if (type === 'text') {
+      const text = document.getElementById('ti').value.trim();
+      if (!text) { btn.textContent = '🔍 Analyze Text'; btn.disabled = false; return alert('Enter a message first'); }
+      body = JSON.stringify({ text }); isJson = true;
+    } else {
+      if (!files[type]) { btn.textContent = `🔍 Scan ${type.charAt(0).toUpperCase()+type.slice(1)}`; btn.disabled = false; return alert(`Upload a ${type} file first`); }
+      body = new FormData(); body.append('file', files[type]);
+    }
+
+    try {
+      const opts = { method: 'POST', body };
+      if (isJson) opts.headers = { 'Content-Type': 'application/json' };
+      const res = await fetch(url, opts);
+      const data = await res.json();
+
+      if (res.status === 403 && data.upgrade) {
+        openUpgrade();
+      } else if (data.success) {
+        showResult(type, data.scan);
+        loadHistory();
+        init(); // refresh stats
+      } else {
+        alert(data.error || 'Scan failed');
+      }
+    } catch (e) {
+      alert('Connection error. Please try again.');
+    }
+
+    const labels = { voice: '🔍 Scan Voice', text: '🔍 Analyze Text', image: '🔍 Analyze Image' };
+    btn.textContent = labels[type]; btn.disabled = false;
+  }
+
+  function showResult(type, scan) {
+    const box = document.getElementById('rb-' + type);
+    box.className = 'result-box ' + scan.verdict;
+    box.style.display = 'block';
+    const flags = (scan.flags || []).map(f => `<span class="flag">${f}</span>`).join('');
+    box.innerHTML = `
+      <div class="result-top">
+        <span class="verdict">${scan.verdict}</span>
+        <span class="score">${scan.riskScore}/100</span>
+      </div>
+      ${flags ? `<div class="flags">${flags}</div>` : ''}
+      <div class="explanation">${scan.explanation || ''}</div>
+      ${scan.transcript ? `<div style="font-size:12px;color:var(--muted);margin-bottom:10px"><strong>Transcript:</strong> ${scan.transcript.substring(0,200)}...</div>` : ''}
+      <div class="rec-box"><strong>What to do:</strong> ${scan.recommendation || ''}</div>
+      ${scan.note ? `<div style="font-size:11px;color:var(--muted);margin-top:8px">${scan.note}</div>` : ''}
+    `;
+  }
+
+  async function loadHistory() {
+    const scans = await fetch('/api/me/scans').then(r => r.json());
+    const body = document.getElementById('history-body');
+    if (!scans.length) {
+      body.innerHTML = '<tr><td colspan="5" class="empty">No scans yet. Run your first scan above!</td></tr>';
+      return;
+    }
+    body.innerHTML = scans.map(s => `
+      <tr>
+        <td>${s.type === 'voice' ? '🎙' : s.type === 'text' ? '💬' : '🖼'} ${s.type}</td>
+        <td><span class="verdict-pill pill-${s.verdict}">${s.verdict}</span></td>
+        <td>${s.riskScore}/100</td>
+        <td style="color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.explanation || '—'}</td>
+        <td style="color:var(--muted)">${new Date(s.createdAt).toLocaleDateString()}</td>
+      </tr>
+    `).join('');
+  }
+
+  function openUpgrade() { document.getElementById('upgrade-modal').classList.add('open'); }
+  function closeUpgrade() { document.getElementById('upgrade-modal').classList.remove('open'); }
+
+  async function checkout(method) {
+    const res = await fetch(`/api/checkout/${method}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.url) window.location.href = data.url;
+    else alert(data.error || 'Payment setup failed. Please try again.');
+  }
+
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/';
+  }
+
+  init();
+</script>
+</body>
+</html>

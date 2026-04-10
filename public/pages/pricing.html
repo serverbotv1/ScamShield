@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pricing — ScamShield</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--black:#080A0E;--surface:#0F1218;--card:#161B24;--border:#1E2733;--red:#FF2D55;--green:#00D68F;--yellow:#FFD60A;--text:#E8EDF5;--muted:#6B7A8D;}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans',sans-serif;background:var(--black);color:var(--text)}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(8,10,14,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+    .logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;text-decoration:none;color:var(--text)}
+    .logo span{color:var(--red)}
+    .nav-links{display:flex;align-items:center;gap:28px}
+    .nav-links a{color:var(--muted);font-size:14px;text-decoration:none}
+    .nav-links a:hover{color:var(--text)}
+    .nav-cta{background:var(--red);color:white;padding:8px 20px;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none}
+    main{padding:120px 24px 80px;max-width:860px;margin:0 auto;text-align:center}
+    .label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:12px}
+    h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,7vw,80px);letter-spacing:2px;margin-bottom:16px}
+    .sub{font-size:17px;color:var(--muted);margin-bottom:60px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}
+    .plan{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px;position:relative}
+    .plan.featured{border-color:var(--red)}
+    .popular{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--red);color:white;padding:4px 18px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+    .plan-name{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+    .price{font-family:'Bebas Neue',sans-serif;font-size:60px;letter-spacing:1px;line-height:1;margin:10px 0 4px}
+    .period{font-size:13px;color:var(--muted);margin-bottom:28px}
+    ul{list-style:none;margin-bottom:28px}
+    li{font-size:14px;padding:7px 0;display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--border)}
+    li:last-child{border-bottom:none}
+    li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+    li.no::before{content:'✕';color:var(--muted)}
+    li.no{color:var(--muted)}
+    .btn{display:block;width:100%;padding:14px;border-radius:8px;font-size:15px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:opacity 0.2s}
+    .btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+    .btn-red{background:var(--red);color:white}
+    .btn:hover{opacity:0.85}
+    .faq{margin-top:80px;text-align:left}
+    .faq h2{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:1px;margin-bottom:32px;text-align:center}
+    .faq-item{border-bottom:1px solid var(--border);padding:20px 0}
+    .faq-q{font-size:15px;font-weight:600;margin-bottom:8px}
+    .faq-a{font-size:14px;color:var(--muted);line-height:1.7}
+    footer{background:var(--surface);border-top:1px solid var(--border);padding:32px 48px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+    footer a{color:var(--muted);text-decoration:none;margin-left:20px}
+    @media(max-width:640px){.grid{grid-template-columns:1fr}nav{padding:0 20px}.nav-links{display:none}}
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/" class="logo">🛡 SCAM<span>SHIELD</span></a>
+  <div class="nav-links">
+    <a href="/">Home</a><a href="/about">About</a><a href="/contact">Contact</a>
+    <a href="/login">Login</a><a href="/signup" class="nav-cta">Get Started</a>
+  </div>
+</nav>
+<main>
+  <div class="label">Pricing</div>
+  <h1>SIMPLE, HONEST<br>PRICING</h1>
+  <p class="sub">Start free. Upgrade when you need more. Cancel anytime.</p>
+  <div class="grid">
+    <div class="plan">
+      <div class="plan-name">Free</div>
+      <div class="price">$0</div>
+      <div class="period">forever, no credit card needed</div>
+      <ul>
+        <li>3 scans per month</li>
+        <li>Voice message analysis</li>
+        <li>Text/message analysis</li>
+        <li>Image/screenshot analysis</li>
+        <li>Risk score & verdict</li>
+        <li class="no">Unlimited scans</li>
+        <li class="no">Full detailed reports</li>
+        <li class="no">Complete scan history</li>
+        <li class="no">Priority support</li>
+      </ul>
+      <a href="/signup" class="btn btn-outline">Start Free</a>
+    </div>
+    <div class="plan featured">
+      <div class="popular">MOST POPULAR</div>
+      <div class="plan-name">Pro</div>
+      <div class="price">$9.99</div>
+      <div class="period">per month — cancel anytime</div>
+      <ul>
+        <li>Unlimited scans</li>
+        <li>Voice message analysis</li>
+        <li>Text/message analysis</li>
+        <li>Image/screenshot analysis</li>
+        <li>Full detailed risk reports</li>
+        <li>Complete scan history</li>
+        <li>Priority email support</li>
+        <li>New features first</li>
+      </ul>
+      <a href="/signup" class="btn btn-red">Get Pro — $9.99/mo</a>
+    </div>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin-top:20px">Pay with Stripe (credit/debit card) or PayPal. Secure checkout. Cancel anytime.</p>
+
+  <div class="faq">
+    <h2>FREQUENTLY ASKED QUESTIONS</h2>
+    <div class="faq-item"><div class="faq-q">What counts as one scan?</div><div class="faq-a">Each submission is one scan — whether you upload a voice file, paste a text message, or upload an image.</div></div>
+    <div class="faq-item"><div class="faq-q">How accurate is the detection?</div><div class="faq-a">ScamShield achieves over 95% accuracy on known scam patterns. We use multiple AI layers including voice analysis, language pattern detection, and visual inspection.</div></div>
+    <div class="faq-item"><div class="faq-q">Is my data private?</div><div class="faq-a">Yes. Your submissions are analyzed and then deleted. We never share your content with third parties. See our Privacy Policy for full details.</div></div>
+    <div class="faq-item"><div class="faq-q">Can I cancel anytime?</div><div class="faq-a">Absolutely. Cancel from your account settings or email us at support@scamshield.io and we'll cancel immediately — no questions asked.</div></div>
+    <div class="faq-item"><div class="faq-q">Do you offer refunds?</div><div class="faq-a">Yes. If you're not satisfied within 7 days of your first Pro payment, email us for a full refund.</div></div>
+  </div>
+</main>
+<footer>
+  <span>© 2025 ScamShield</span>
+  <div><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></div>
+</footer>
+</body>
+</html>
